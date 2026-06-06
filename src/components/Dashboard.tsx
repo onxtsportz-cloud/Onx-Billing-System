@@ -3,6 +3,7 @@ import { Target, Trash2, LogOut, CheckCircle2, FileBarChart } from 'lucide-react
 import { useSales } from '../hooks/useSales';
 import { PaymentMethod, Sport, SaleItem } from '../types';
 import { ReportsModal } from './ReportsModal';
+import { RevenueChart } from './RevenueChart';
 
 export function Dashboard() {
   const { sales, loading, addSale, deleteSale } = useSales();
@@ -17,13 +18,16 @@ export function Dashboard() {
   const [items, setItems] = useState<SaleItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [searchPhone, setSearchPhone] = useState('');
   
   // Custom states for Delete Confirmation modal
   const [saleToDelete, setSaleToDelete] = useState<string | null>(null);
   const [deletePin, setDeletePin] = useState('');
   const [deleteError, setDeleteError] = useState('');
 
-  const sportsOptions: Sport[] = ["Archery", "Shooting", "Darts", "RC Cars"];
+  const filteredPastBookings = sales.filter(s => searchPhone && s.contactNumber.includes(searchPhone));
+
+  const sportsOptions: Sport[] = ["Archery", "Shooting", "Darts", "RC Cars", "Archery Professional Course", "Shooting Professional Course"];
 
   const addItem = (sport: Sport) => {
     setItems([...items, { sport, price: 0, qty: 1 }]);
@@ -157,7 +161,9 @@ export function Dashboard() {
       </svg>
     ), 
     "Darts": "🎯", 
-    "RC Cars": "🏎️" 
+    "RC Cars": "🏎️",
+    "Archery Professional Course": "",
+    "Shooting Professional Course": ""
   };
 
   return (
@@ -204,6 +210,42 @@ export function Dashboard() {
             </div>
             
             <div className="space-y-4">
+              <div className="bg-[#F4F0EB]/50 border border-[#E2DDD5]/50 rounded-2xl p-3 space-y-3 mb-2">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[#222222]/80 ml-1">Lookup Past History</label>
+                  <input
+                    type="search"
+                    placeholder="Search by Contact Number..."
+                    value={searchPhone}
+                    onChange={e => setSearchPhone(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border-none rounded-xl focus:ring-2 focus:ring-[#FF5A1F] transition-all text-sm font-semibold text-[#222222] placeholder-[#222222]/40"
+                  />
+                </div>
+                {searchPhone && (
+                  <div className="max-h-[120px] overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                    {filteredPastBookings.length > 0 ? (
+                      filteredPastBookings.map(s => (
+                        <div key={s.id} className="text-[10px] bg-white p-2.5 rounded-xl border border-[#E2DDD5] flex flex-col gap-1.5 shadow-sm">
+                          <div className="flex justify-between font-bold items-center">
+                            <span className="truncate max-w-[120px] text-xs">{s.customerName}</span>
+                            <span className="text-[#FF5A1F] bg-[#FF5A1F]/10 px-1.5 py-0.5 rounded text-xs">₹{s.totalAmount}</span>
+                          </div>
+                          <div className="text-[#222222]/60 font-medium flex justify-between">
+                            <span>{new Date(s.createdAt?.seconds * 1000).toLocaleDateString()}</span>
+                            <span className="uppercase">{s.paymentMethod}</span>
+                          </div>
+                          <div className="text-[#222222]/80 font-bold leading-tight mt-0.5">
+                            {s.items.map(i => `${i.qty || 1}x ${i.sport}`).join(', ')}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-[10px] font-bold text-[#222222]/40 text-center py-2 uppercase tracking-wider">No history found</div>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-1">
                 <label className="text-[10px] font-black uppercase tracking-widest text-[#222222]/80 ml-1">Full Name</label>
                 <input
@@ -461,6 +503,11 @@ export function Dashboard() {
           </section>
 
         </form>
+
+        {/* Revenue Chart Visualization */}
+        <div className="mt-4 shrink-0">
+          <RevenueChart sales={sales} />
+        </div>
       </main>
 
       {/* Delete Confirmation Modal */}

@@ -5,7 +5,7 @@ declare global {
 }
 
 export type PaymentMethod = "Cash" | "Card" | "UPI" | "Other";
-export type Sport = "Archery" | "Shooting" | "Darts" | "RC Cars";
+export type Sport = "Archery" | "Shooting" | "Darts" | "RC Cars" | "Archery Professional Course" | "Shooting Professional Course";
 
 export interface SaleItem {
   sport: Sport;
