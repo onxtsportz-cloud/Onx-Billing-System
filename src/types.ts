@@ -15,7 +15,6 @@ export interface SaleItem {
 
 export interface DailyBalance {
   id?: string;
-  userId: string;
   dateId: string; // YYYY-MM-DD
   openingBalance: number;
   updatedAt: any;
@@ -23,7 +22,6 @@ export interface DailyBalance {
 
 export interface Sale {
   id?: string;
-  userId: string;
   customerName: string;
   contactNumber: string;
   whatsappNumber: string;

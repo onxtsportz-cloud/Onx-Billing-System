@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { collection, query, where, getDocs, setDoc, doc, serverTimestamp } from 'firebase/firestore';
-import { db, auth } from '../lib/firebase';
+import { db } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestore-errors';
 import { DailyBalance } from '../types';
 
@@ -10,11 +10,10 @@ export function useBalances(dateId: string) {
 
   useEffect(() => {
     async function fetchBalance() {
-      if (!auth.currentUser || !dateId) return;
+      if (!dateId) return;
       try {
         const q = query(
           collection(db, 'daily_balances'),
-          where('userId', '==', auth.currentUser.uid),
           where('dateId', '==', dateId)
         );
         const snapshot = await getDocs(q);
@@ -34,11 +33,9 @@ export function useBalances(dateId: string) {
   }, [dateId]);
 
   const updateBalance = async (newBalance: number) => {
-    if (!auth.currentUser) throw new Error("User not authenticated");
     try {
-      const balanceId = `${auth.currentUser.uid}_${dateId}`;
+      const balanceId = `global_${dateId}`;
       await setDoc(doc(db, 'daily_balances', balanceId), {
-        userId: auth.currentUser.uid,
         dateId,
         openingBalance: newBalance,
         updatedAt: serverTimestamp()

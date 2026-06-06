@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { Target, Trash2, LogOut, CheckCircle2, FileBarChart } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
 import { useSales } from '../hooks/useSales';
 import { PaymentMethod, Sport, SaleItem } from '../types';
 import { ReportsModal } from './ReportsModal';
 
 export function Dashboard() {
-  const { user, logout } = useAuth();
   const { sales, loading, addSale, deleteSale } = useSales();
   
   const [showReports, setShowReports] = useState(false);
@@ -173,18 +171,12 @@ export function Dashboard() {
           </div>
         </div>
         <div className="text-right">
-          <div className="flex items-center justify-end gap-3 mb-2">
+          <div className="flex items-center justify-end gap-3">
             <button type="button" onClick={() => setShowReports(true)} className="flex items-center gap-1.5 px-3 py-1.5 bg-[#222222] text-white rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-black transition-colors">
               <FileBarChart className="w-3.5 h-3.5" />
               Reports
             </button>
             <div className="text-lg font-mono font-bold leading-none">{new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-          </div>
-          <div className="text-xs text-[#222222]/50 flex items-center justify-end gap-2">
-            Logged in as: <span className="font-semibold text-[#222222]/80 truncate max-w-[150px]">{user?.email || user?.phoneNumber}</span>
-            <button type="button" onClick={logout} className="text-[#222222]/40 hover:text-red-500 transition-colors" title="Sign out">
-              <LogOut className="w-4 h-4" />
-            </button>
           </div>
         </div>
       </header>

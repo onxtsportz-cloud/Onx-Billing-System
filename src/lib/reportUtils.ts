@@ -1,11 +1,10 @@
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
-import { db, auth } from './firebase';
+import { collection, query, getDocs } from 'firebase/firestore';
+import { db } from './firebase';
 import { Sale } from '../types';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 export async function fetchSalesForDateRange(startDate: Date, endDate: Date): Promise<Sale[]> {
-  if (!auth.currentUser) return [];
   
   // Convert JS Dates to Firestore Timestamps conceptually (using seconds or just get Docs and filter)
   // But wait, the createdAt is a ServerTimestamp. We can just query by time range.
@@ -15,8 +14,7 @@ export async function fetchSalesForDateRange(startDate: Date, endDate: Date): Pr
   // Note: For simplicity if inequalities are tricky due to index needs, we can fetch all and filter in memory, 
   // but let's try querying to limit data.
   const q = query(
-    collection(db, 'sales'),
-    where('userId', '==', auth.currentUser.uid)
+    collection(db, 'sales')
   );
 
   const snapshot = await getDocs(q);
