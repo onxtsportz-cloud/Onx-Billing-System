@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && (
+        (request.auth.token.email == 'onxtsportz@gmail.com' && request.auth.token.email_verified == true) ||
+        request.auth.token.phone_number in ['+919884674040', '+919380861234']
+      );
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll([
+        'userId', 'customerName', 'contactNumber', 'whatsappNumber', 'emailId',
+        'paymentMethod', 'items', 'totalAmount', 'onxShare', 'jrhShare', 'createdAt'
+      ])
+      && data.keys().size() == 11
+      && data.userId == request.auth.uid
+      && data.customerName is string && data.customerName.size() <= 100
+      && data.contactNumber is string && data.contactNumber.size() <= 20
+      && data.whatsappNumber is string && data.whatsappNumber.size() <= 20
+      && data.emailId is string && data.emailId.size() <= 100
+      && data.paymentMethod is string && data.paymentMethod.size() <= 50
+      && data.items is list && data.items.size() <= 50
+      && data.totalAmount is number
+      && data.onxShare is number
+      && data.jrhShare is number
+      && data.createdAt == request.time;
+    }
+
+    function isValidDailyBalance(data) {
+      return data.keys().hasAll(['userId', 'dateId', 'openingBalance', 'updatedAt'])
+      && data.keys().size() == 4
+      && data.userId == request.auth.uid
+      && data.dateId is string && data.dateId.size() == 10
+      && data.openingBalance is number
+      && data.updatedAt == request.time;
+    }
+
+    match /sales/{saleId} {
+      // Allows anyone logged in with verified email to write their own sales
+      allow create: if isSignedIn() && isValidId(saleId) && isValidSale(incoming());
+      // Users can read, update, and delete sales
+      allow read, update, delete: if isSignedIn();
+    }
+
+    match /daily_balances/{balanceId} {
+      allow create: if isSignedIn() && isValidId(balanceId) && isValidDailyBalance(incoming());
+      allow read: if isSignedIn();
+      allow update: if isSignedIn() && isValidDailyBalance(incoming());
+      allow delete: if false;
+    }
+  }
+}

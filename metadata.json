@@ -1,0 +1,6 @@
+{
+  "name": "Onx Academy Billing",
+  "description": "Academy Billing System and Reports",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

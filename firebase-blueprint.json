@@ -1,0 +1,60 @@
+{
+  "entities": {
+    "Sale": {
+      "title": "Sale",
+      "description": "A day-to-day sales record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "whatsappNumber": { "type": "string" },
+        "emailId": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "items": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "onxShare": { "type": "number" },
+        "jrhShare": { "type": "number" },
+        "createdAt": { "type": "string", "format": "timestamp" }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "contactNumber",
+        "whatsappNumber",
+        "emailId",
+        "paymentMethod",
+        "items",
+        "totalAmount",
+        "onxShare",
+        "jrhShare",
+        "createdAt"
+      ]
+    },
+    "DailyBalance": {
+      "title": "Daily Balance",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateId": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "timestamp" }
+      },
+      "required": ["userId", "dateId", "openingBalance", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/daily_balances/{balanceId}": {
+      "schema": {
+        "$ref": "#/entities/DailyBalance"
+      },
+      "description": "Daily opening balances."
+    },
+    "/sales/{saleId}": {
+      "schema": {
+        "$ref": "#/entities/Sale"
+      },
+      "description": "Collection of all sales."
+    }
+  }
+}
