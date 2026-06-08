@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Target, Trash2, LogOut, CheckCircle2, FileBarChart } from 'lucide-react';
+import { Target, Trash2, LogOut, CheckCircle2, FileBarChart, Award } from 'lucide-react';
 import { useSales } from '../hooks/useSales';
 import { PaymentMethod, Sport, SaleItem } from '../types';
 import { ReportsModal } from './ReportsModal';
 import { RevenueChart } from './RevenueChart';
+import { generateCertificatePDF } from '../lib/certificateUtils';
 
 export function Dashboard() {
   const { sales, loading, addSale, deleteSale } = useSales();
@@ -210,42 +211,6 @@ export function Dashboard() {
             </div>
             
             <div className="space-y-4">
-              <div className="bg-[#F4F0EB]/50 border border-[#E2DDD5]/50 rounded-2xl p-3 space-y-3 mb-2">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[#222222]/80 ml-1">Lookup Past History</label>
-                  <input
-                    type="search"
-                    placeholder="Search by Contact Number..."
-                    value={searchPhone}
-                    onChange={e => setSearchPhone(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border-none rounded-xl focus:ring-2 focus:ring-[#FF5A1F] transition-all text-sm font-semibold text-[#222222] placeholder-[#222222]/40"
-                  />
-                </div>
-                {searchPhone && (
-                  <div className="max-h-[120px] overflow-y-auto space-y-2 pr-1 custom-scrollbar">
-                    {filteredPastBookings.length > 0 ? (
-                      filteredPastBookings.map(s => (
-                        <div key={s.id} className="text-[10px] bg-white p-2.5 rounded-xl border border-[#E2DDD5] flex flex-col gap-1.5 shadow-sm">
-                          <div className="flex justify-between font-bold items-center">
-                            <span className="truncate max-w-[120px] text-xs">{s.customerName}</span>
-                            <span className="text-[#FF5A1F] bg-[#FF5A1F]/10 px-1.5 py-0.5 rounded text-xs">₹{s.totalAmount}</span>
-                          </div>
-                          <div className="text-[#222222]/60 font-medium flex justify-between">
-                            <span>{new Date(s.createdAt?.seconds * 1000).toLocaleDateString()}</span>
-                            <span className="uppercase">{s.paymentMethod}</span>
-                          </div>
-                          <div className="text-[#222222]/80 font-bold leading-tight mt-0.5">
-                            {s.items.map(i => `${i.qty || 1}x ${i.sport}`).join(', ')}
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-[10px] font-bold text-[#222222]/40 text-center py-2 uppercase tracking-wider">No history found</div>
-                    )}
-                  </div>
-                )}
-              </div>
-
               <div className="space-y-1">
                 <label className="text-[10px] font-black uppercase tracking-widest text-[#222222]/80 ml-1">Full Name</label>
                 <input
@@ -324,6 +289,55 @@ export function Dashboard() {
                 <>Complete Booking</>
               )}
             </button>
+
+            {/* Lookup Past History below Complete Booking */}
+            <div className="mt-5 pt-4 border-t border-[#E2DDD5]/40 space-y-3">
+              <div className="bg-[#F4F0EB] border border-[#E2DDD5] rounded-2xl p-4 space-y-3">
+                <div className="space-y-1">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-[#222222]/80 ml-1">Lookup Past History</label>
+                  <input
+                    type="search"
+                    placeholder="Search by Contact Number..."
+                    value={searchPhone}
+                    onChange={e => setSearchPhone(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-[#E2DDD5]/60 rounded-xl focus:ring-2 focus:ring-[#FF5A1F] transition-all text-sm font-semibold text-[#222222] placeholder-[#222222]/40"
+                  />
+                </div>
+                {searchPhone && (
+                  <div className="max-h-[140px] overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                    {filteredPastBookings.length > 0 ? (
+                      filteredPastBookings.map(s => (
+                        <div key={s.id} className="text-[10px] bg-white p-2.5 rounded-xl border border-[#E2DDD5] flex flex-col gap-1.5 shadow-sm">
+                          <div className="flex justify-between font-bold items-center gap-2">
+                            <div className="flex items-center gap-1.5 max-w-[150px] truncate">
+                              <span className="truncate text-xs font-bold text-[#222222]" title={s.customerName}>{s.customerName}</span>
+                              <button
+                                type="button"
+                                onClick={() => generateCertificatePDF(s.customerName, s.createdAt)}
+                                className="text-[#FF5A1F] hover:text-[#E54813] p-0.5 bg-[#FF5A1F]/10 hover:bg-[#FF5A1F]/20 rounded transition-all inline-flex items-center justify-center shrink-0"
+                                title="Make Certificate"
+                              >
+                                <Award className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                            <span className="text-[#FF5A1F] bg-[#FF5A1F]/10 px-1.5 py-0.5 rounded text-xs font-mono shrink-0">₹{s.totalAmount}</span>
+                          </div>
+                          <div className="text-[#222222]/60 font-medium flex justify-between">
+                            <span>{new Date(s.createdAt?.seconds * 1000).toLocaleDateString()}</span>
+                            <span className="uppercase">{s.paymentMethod}</span>
+                          </div>
+                          <div className="text-[#222222]/80 font-bold leading-tight mt-0.5">
+                            {s.items.map(i => `${i.qty || 1}x ${i.sport}`).join(', ')}
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-[10px] font-bold text-[#222222]/40 text-center py-2 uppercase tracking-wider">No history found</div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </section>
 
           {/* Box 2: Activity Selection & Itemization */}
@@ -393,38 +407,38 @@ export function Dashboard() {
             </div>
           </section>
 
-          {/* Box 3: Revenue Split Visualization */}
-          <section className="lg:col-span-3 lg:row-span-3 bg-[#222222] rounded-3xl p-6 text-white overflow-hidden relative flex flex-col justify-between">
-            <div className="relative z-10 flex-1 flex flex-col">
-              <h2 className="font-bold text-sm mb-6 uppercase tracking-widest text-[#F4F0EB]/60">Live Calculation</h2>
-              <div className="flex-1 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs text-[#F4F0EB]/60 font-bold uppercase tracking-wider mb-1">Total Amount</p>
-                  <p className="text-4xl font-bold font-mono tracking-tight">₹ {totalAmount.toFixed(2)}</p>
-                </div>
-                <div className="space-y-4 pt-6 border-t border-[#F4F0EB]/10 mt-6">
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0EB]/60">ONX Share</span>
-                      <span className="text-sm font-bold text-[#FF5A1F] font-mono">₹ {onxShare.toFixed(2)}</span>
-                    </div>
-                    <div className="w-full bg-[#111111] h-2 rounded-full overflow-hidden">
-                       <div className="bg-[#FF5A1F] h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(onxShare/totalAmount)*100}%` : '0%' }}></div>
-                    </div>
+          {/* Box 3: Revenue Split Visualization - Designed to be highly compact */}
+          <section className="lg:col-span-3 lg:row-span-3 bg-[#222222] rounded-3xl p-6 text-white overflow-hidden relative flex flex-col justify-start gap-4">
+            <div className="relative z-10 flex flex-col gap-4 w-full">
+              <h2 className="font-bold text-sm uppercase tracking-widest text-[#F4F0EB]/60">Live Calculation</h2>
+              
+              <div className="bg-[#111111]/40 border border-[#F4F0EB]/10 rounded-2xl p-4 space-y-1">
+                <p className="text-xs text-[#F4F0EB]/60 font-bold uppercase tracking-wider">Total Amount</p>
+                <p className="text-4xl font-bold font-mono tracking-tight text-[#FF5A1F]">₹ {totalAmount.toFixed(2)}</p>
+              </div>
+
+              <div className="space-y-4 bg-[#111111]/25 border border-[#F4F0EB]/5 rounded-2xl p-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0EB]/60">ONX Share</span>
+                    <span className="text-sm font-bold text-[#FF5A1F] font-mono">₹ {onxShare.toFixed(2)}</span>
                   </div>
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0EB]/60">JRH Share (RC)</span>
-                      <span className="text-sm font-bold text-blue-400 font-mono">₹ {jrhShare.toFixed(2)}</span>
-                    </div>
-                    <div className="w-full bg-[#111111] h-2 rounded-full overflow-hidden">
-                       <div className="bg-blue-400 h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(jrhShare/totalAmount)*100}%` : '0%' }}></div>
-                    </div>
+                  <div className="w-full bg-[#111111]/60 h-2 rounded-full overflow-hidden">
+                     <div className="bg-[#FF5A1F] h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(onxShare/totalAmount)*100}%` : '0%' }}></div>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0EB]/60">JRH Share (RC)</span>
+                    <span className="text-sm font-bold text-blue-400 font-mono">₹ {jrhShare.toFixed(2)}</span>
+                  </div>
+                  <div className="w-full bg-[#111111]/60 h-2 rounded-full overflow-hidden">
+                     <div className="bg-blue-400 h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(jrhShare/totalAmount)*100}%` : '0%' }}></div>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-[#FF5A1F] rounded-full blur-[80px] opacity-30 pointer-events-none"></div>
+            <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-[#FF5A1F] rounded-full blur-[80px] opacity-15 pointer-events-none"></div>
           </section>
 
           {/* Box 4: Recent Sales Table */}
@@ -454,7 +468,18 @@ export function Dashboard() {
                     {sales.map(sale => (
                       <tr key={sale.id} className="border-b border-[#F4F0EB] hover:bg-[#F4F0EB]/80 transition-colors group">
                         <td className="py-3 pl-2">
-                          <div className="text-[#222222] font-bold max-w-[120px] sm:max-w-[150px] truncate">{sale.customerName}</div>
+                          <div className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
+                            <span className="text-[#222222] font-bold max-w-[120px] truncate block" title={sale.customerName}>{sale.customerName}</span>
+                            <button
+                              type="button"
+                              onClick={() => generateCertificatePDF(sale.customerName, sale.createdAt)}
+                              className="text-[#FF5A1F] hover:text-white hover:bg-[#FF5A1F] p-1 bg-[#FF5A1F]/10 rounded-lg transition-all flex items-center justify-center gap-1 shrink-0 group/cert"
+                              title="Make Certificate"
+                            >
+                              <Award className="w-3.5 h-3.5" />
+                              <span className="text-[9px] font-black uppercase tracking-wider">Cert</span>
+                            </button>
+                          </div>
                           <div className="text-[10px] text-[#222222]/40 font-mono mt-0.5">{new Date(sale.createdAt?.seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                         </td>
                         <td className="py-3">
