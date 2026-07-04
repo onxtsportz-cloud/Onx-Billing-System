@@ -372,9 +372,6 @@ export function Dashboard() {
                     <div className="w-8 flex justify-center text-lg">{emojis[item.sport]}</div>
                     <div className="flex-1">
                       <div className="font-bold text-[#222222] text-sm">{item.sport}</div>
-                      <div className="text-[9px] font-bold text-[#222222]/40 uppercase tracking-widest">
-                        100% Onx Revenue
-                      </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
                       <div className="relative w-16 sm:w-20 shrink-0">
@@ -407,32 +404,19 @@ export function Dashboard() {
           </section>
 
           {/* Box 3: Revenue Split Visualization - Designed to be highly compact */}
-          <section className="lg:col-span-3 lg:row-span-3 bg-[#222222] rounded-3xl p-6 text-white overflow-hidden relative flex flex-col justify-start gap-4">
-            <div className="relative z-10 flex flex-col gap-4 w-full">
-              <h2 className="font-bold text-sm uppercase tracking-widest text-[#F4F0EB]/60">Live Calculation</h2>
+          <section className="lg:col-span-3 lg:row-span-2 bg-[#222222] rounded-3xl p-6 text-white overflow-hidden relative flex flex-col justify-center gap-4 h-fit">
+            <div className="relative z-10 flex flex-col gap-4 w-full text-center items-center">
+              <h2 className="font-bold text-xs uppercase tracking-widest text-[#F4F0EB]/60">Live Calculation</h2>
               
-              <div className="bg-[#111111]/40 border border-[#F4F0EB]/10 rounded-2xl p-4 space-y-1">
-                <p className="text-xs text-[#F4F0EB]/60 font-bold uppercase tracking-wider">Total Amount</p>
-                <p className="text-4xl font-bold font-mono tracking-tight text-[#FF5A1F]">₹ {totalAmount.toFixed(2)}</p>
-              </div>
-
-              <div className="space-y-4 bg-[#111111]/25 border border-[#F4F0EB]/5 rounded-2xl p-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0EB]/60">ONX Share</span>
-                    <span className="text-sm font-bold text-[#FF5A1F] font-mono">₹ {onxShare.toFixed(2)}</span>
-                  </div>
-                  <div className="w-full bg-[#111111]/60 h-2 rounded-full overflow-hidden">
-                     <div className="bg-[#FF5A1F] h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(onxShare/totalAmount)*100}%` : '0%' }}></div>
-                  </div>
-                </div>
+              <div className="w-full">
+                <p className="text-5xl font-bold font-mono tracking-tight text-[#FF5A1F]">₹ {totalAmount.toFixed(2)}</p>
               </div>
             </div>
             <div className="absolute -bottom-12 -right-12 w-48 h-48 bg-[#FF5A1F] rounded-full blur-[80px] opacity-15 pointer-events-none"></div>
           </section>
 
           {/* Box 4: Recent Sales Table */}
-          <section className="lg:col-span-8 lg:row-span-3 bg-white rounded-3xl border border-[#E2DDD5] shadow-sm overflow-hidden flex flex-col min-h-[300px]">
+          <section className="lg:col-span-12 bg-white rounded-3xl border border-[#E2DDD5] shadow-sm overflow-hidden flex flex-col min-h-[300px]">
             <div className="flex justify-between items-center p-6 pb-4 border-b border-[#F4F0EB]">
               <h2 className="font-black text-sm uppercase tracking-widest text-[#222222]/80">Recent Sales Log</h2>
               {sales.length > 0 && <span className="text-[10px] font-bold bg-[#F4F0EB] text-[#222222]/60 px-3 py-1.5 rounded-full uppercase tracking-wider">{sales.length} Records</span>}
@@ -450,7 +434,6 @@ export function Dashboard() {
                       <th className="pb-3 pl-2 pt-2">Customer</th>
                       <th className="pb-3 pt-2">Activities</th>
                       <th className="pb-3 pt-2">Payment</th>
-                      <th className="pb-3 pt-2">Split Details</th>
                       <th className="pb-3 pt-2 text-right pr-2">Total</th>
                     </tr>
                   </thead>
@@ -489,12 +472,6 @@ export function Dashboard() {
                           }`}>
                             {sale.paymentMethod}
                           </span>
-                        </td>
-                        <td className="py-3">
-                          <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] font-bold text-[#FF5A1F]">ONX: ₹{sale.onxShare.toFixed(0)}</span>
-                            {sale.jrhShare > 0 && <span className="text-[10px] font-bold text-blue-500">JRH: ₹{sale.jrhShare.toFixed(0)}</span>}
-                          </div>
                         </td>
                         <td className="py-3 text-right pr-2">
                           <div className="flex items-center justify-end gap-2">
