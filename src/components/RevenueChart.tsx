@@ -28,11 +28,10 @@ export function RevenueChart({ sales }: RevenueChartProps) {
       }
 
       if (!acc[key]) {
-        acc[key] = { name: key, sortKey, onx: 0, jrh: 0, total: 0 };
+        acc[key] = { name: key, sortKey, onx: 0, total: 0 };
       }
 
-      acc[key].onx += sale.onxShare;
-      acc[key].jrh += sale.jrhShare;
+      acc[key].onx += sale.totalAmount;
       acc[key].total += sale.totalAmount;
 
       return acc;
@@ -46,7 +45,7 @@ export function RevenueChart({ sales }: RevenueChartProps) {
       <div className="flex justify-between items-center mb-6">
         <div>
           <h2 className="font-black text-sm uppercase tracking-widest text-[#222222]/80">Revenue Trends</h2>
-          <p className="text-[10px] text-[#222222]/40 mt-1">ONX vs JRH Settlement tracking</p>
+          <p className="text-[10px] text-[#222222]/40 mt-1">Total Daily & Monthly Sales</p>
         </div>
         <div className="flex bg-[#F4F0EB] rounded-xl p-1">
           <button
@@ -89,10 +88,6 @@ export function RevenueChart({ sales }: RevenueChartProps) {
                   <stop offset="5%" stopColor="#FF5A1F" stopOpacity={0.3}/>
                   <stop offset="95%" stopColor="#FF5A1F" stopOpacity={0}/>
                 </linearGradient>
-                <linearGradient id="colorJrh" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F4F0EB" />
               <XAxis 
@@ -121,8 +116,7 @@ export function RevenueChart({ sales }: RevenueChartProps) {
                 formatter={(value: any) => [`₹${Number(value).toFixed(0)}`, undefined]}
               />
               <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 700, paddingTop: '10px' }} />
-              <Area type="monotone" dataKey="onx" name="ONX Share" stroke="#FF5A1F" strokeWidth={3} fillOpacity={1} fill="url(#colorOnx)" />
-              <Area type="monotone" dataKey="jrh" name="JRH Share" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorJrh)" />
+              <Area type="monotone" dataKey="total" name="Total Revenue" stroke="#FF5A1F" strokeWidth={3} fillOpacity={1} fill="url(#colorOnx)" />
             </AreaChart>
           </ResponsiveContainer>
         ) : (
@@ -155,8 +149,7 @@ export function RevenueChart({ sales }: RevenueChartProps) {
                 formatter={(value: any) => [`₹${Number(value).toFixed(0)}`, undefined]}
               />
               <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 700, paddingTop: '10px' }} />
-              <Bar dataKey="onx" name="ONX Share" fill="#FF5A1F" radius={[6, 6, 0, 0]} maxBarSize={50} />
-              <Bar dataKey="jrh" name="JRH Share" fill="#3b82f6" radius={[6, 6, 0, 0]} maxBarSize={50} />
+              <Bar dataKey="total" name="Total Revenue" fill="#FF5A1F" radius={[6, 6, 0, 0]} maxBarSize={50} />
             </BarChart>
           </ResponsiveContainer>
         )}

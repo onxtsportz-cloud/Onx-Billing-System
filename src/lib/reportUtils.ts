@@ -35,50 +35,26 @@ export function formatDateId(date: Date) {
     return `${yyyy}-${mm}-${dd}`;
 }
 
-export function generateCSV(sales: Sale[], reportTitle: string, viewMode: 'total' | 'jrh' = 'total') {
-  const headers = viewMode === 'total' 
-    ? ['Date/Time', 'Customer', 'Items', 'Payment Method', 'Onx Share', 'JRH Share', 'Total']
-    : ['Date/Time', 'Customer', 'Items', 'Payment Method', 'JRH Share'];
+export function generateCSV(sales: Sale[], reportTitle: string) {
+  const headers = ['Date/Time', 'Customer', 'Items', 'Payment Method', 'Total'];
 
   const rows = sales.map(s => {
     const dateStr = s.createdAt?.seconds ? new Date(s.createdAt.seconds * 1000).toLocaleString() : '';
     const itemsStr = s.items.map(i => `${i.qty || 1}x ${i.sport}(${i.price})`).join('; ');
     
-    if (viewMode === 'total') {
-      return [
-        `"${dateStr}"`,
-        `"${s.customerName}"`,
-        `"${itemsStr}"`,
-        `"${s.paymentMethod}"`,
-        s.onxShare.toFixed(2),
-        s.jrhShare.toFixed(2),
-        s.totalAmount.toFixed(2)
-      ].join(',');
-    } else {
-      return [
-        `"${dateStr}"`,
-        `"${s.customerName}"`,
-        `"${itemsStr}"`,
-        `"${s.paymentMethod}"`,
-        s.jrhShare.toFixed(2)
-      ].join(',');
-    }
+    return [
+      `"${dateStr}"`,
+      `"${s.customerName}"`,
+      `"${itemsStr}"`,
+      `"${s.paymentMethod}"`,
+      s.totalAmount.toFixed(2)
+    ].join(',');
   });
 
-  let totalsRow = '';
-  if (viewMode === 'total') {
-    totalsRow = [
-        'TOTAL', '', '', '',
-        sales.reduce((acc, s) => acc + s.onxShare, 0).toFixed(2),
-        sales.reduce((acc, s) => acc + s.jrhShare, 0).toFixed(2),
-        sales.reduce((acc, s) => acc + s.totalAmount, 0).toFixed(2)
-    ].join(',');
-  } else {
-    totalsRow = [
-        'TOTAL', '', '', '',
-        sales.reduce((acc, s) => acc + s.jrhShare, 0).toFixed(2)
-    ].join(',');
-  }
+  const totalsRow = [
+      'TOTAL', '', '', '',
+      sales.reduce((acc, s) => acc + s.totalAmount, 0).toFixed(2)
+  ].join(',');
 
   const csvContent = [headers.join(','), ...rows, totalsRow].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -91,15 +67,15 @@ export function generateCSV(sales: Sale[], reportTitle: string, viewMode: 'total
   document.body.removeChild(link);
 }
 
-export function generatePDF(sales: Sale[], reportTitle: string, openingBal?: number, closingBal?: number, viewMode: 'total' | 'jrh' = 'total') {
+export function generatePDF(sales: Sale[], reportTitle: string, openingBal?: number, closingBal?: number) {
   const doc = new jsPDF();
   
   doc.setFontSize(16);
-  doc.text(reportTitle + (viewMode === 'jrh' ? ' (JRH Only)' : ''), 14, 20);
+  doc.text(reportTitle, 14, 20);
 
   let startY = 30;
 
-  if (viewMode === 'total' && openingBal !== undefined && closingBal !== undefined) {
+  if (openingBal !== undefined && closingBal !== undefined) {
       doc.setFontSize(12);
       doc.text(`Opening Balance: Rs ${openingBal.toFixed(2)}`, 14, 30);
       doc.text(`Closing Balance: Rs ${closingBal.toFixed(2)}`, 14, 38);
@@ -110,44 +86,23 @@ export function generatePDF(sales: Sale[], reportTitle: string, openingBal?: num
     const dateStr = s.createdAt?.seconds ? new Date(s.createdAt.seconds * 1000).toLocaleString() : '';
     const itemsStr = s.items.map(i => `${i.qty || 1}x ${i.sport}(${i.price})`).join(', ');
     
-    if (viewMode === 'total') {
-      return [
-        dateStr,
-        s.customerName,
-        itemsStr,
-        s.paymentMethod,
-        s.onxShare.toFixed(2),
-        s.jrhShare.toFixed(2),
-        s.totalAmount.toFixed(2)
-      ];
-    } else {
-      return [
-        dateStr,
-        s.customerName,
-        itemsStr,
-        s.paymentMethod,
-        s.jrhShare.toFixed(2)
-      ];
-    }
+    return [
+      dateStr,
+      s.customerName,
+      itemsStr,
+      s.paymentMethod,
+      s.totalAmount.toFixed(2)
+    ];
   });
 
-  const totals = viewMode === 'total' 
-    ? [
-        'TOTAL', '', '', '',
-        sales.reduce((acc, s) => acc + s.onxShare, 0).toFixed(2),
-        sales.reduce((acc, s) => acc + s.jrhShare, 0).toFixed(2),
-        sales.reduce((acc, s) => acc + s.totalAmount, 0).toFixed(2)
-      ]
-    : [
-        'TOTAL', '', '', '',
-        sales.reduce((acc, s) => acc + s.jrhShare, 0).toFixed(2)
-      ];
+  const totals = [
+      'TOTAL', '', '', '',
+      sales.reduce((acc, s) => acc + s.totalAmount, 0).toFixed(2)
+  ];
 
   tableData.push(totals);
 
-  const head = viewMode === 'total'
-    ? [['Date/Time', 'Customer', 'Items', 'Payment', 'Onx Share', 'JRH Share', 'Total']]
-    : [['Date/Time', 'Customer', 'Items', 'Payment', 'JRH Share']];
+  const head = [['Date/Time', 'Customer', 'Items', 'Payment', 'Total']];
 
   autoTable(doc, {
     startY,

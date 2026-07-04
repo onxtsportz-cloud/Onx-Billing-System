@@ -28,7 +28,7 @@ export function Dashboard() {
 
   const filteredPastBookings = sales.filter(s => searchPhone && s.contactNumber.includes(searchPhone));
 
-  const sportsOptions: Sport[] = ["Archery", "Shooting", "Darts", "RC Cars", "Archery Professional Course", "Shooting Professional Course"];
+  const sportsOptions: Sport[] = ["Archery", "Shooting", "Darts", "Professional Archery", "Professional Shooting"];
 
   const addItem = (sport: Sport) => {
     setItems([...items, { sport, price: 0, qty: 1 }]);
@@ -61,14 +61,7 @@ export function Dashboard() {
     items.forEach(item => {
       const itemTotal = item.price * (item.qty || 1);
       totalAmount += itemTotal;
-      if (item.sport === 'RC Cars') {
-        const rcJrhShare = itemTotal * 0.60;
-        const rcOnxShare = itemTotal * 0.40;
-        jrhShare += rcJrhShare;
-        onxShare += rcOnxShare;
-      } else {
-        onxShare += itemTotal;
-      }
+      onxShare += itemTotal;
     });
 
     return { totalAmount, onxShare, jrhShare };
@@ -162,9 +155,15 @@ export function Dashboard() {
       </svg>
     ), 
     "Darts": "🎯", 
-    "RC Cars": "🏎️",
-    "Archery Professional Course": "",
-    "Shooting Professional Course": ""
+    "Professional Archery": "🏹🎓",
+    "Professional Shooting": (
+      <span className="inline-flex items-center">
+        <svg viewBox="0 0 512 512" fill="currentColor" className="inline-block w-[1.2em] h-[1.2em] -mt-0.5 mr-0.5">
+          <path d="M464 128H144c-17.67 0-32 14.33-32 32v64H48c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h64c17.67 0 32-14.33 32-32v-64h96l14.28 42.84C259.03 379.25 274.6 392 292 392h64c22.09 0 40-17.91 40-40V256h68c17.67 0 32-14.33 32-32v-64C496 142.33 481.67 128 464 128z M272 320h-76.35l14.2-42.59C215.11 261.64 231.13 250 248.8 250H272V320z"/>
+        </svg>
+        🎓
+      </span>
+    )
   };
 
   return (
@@ -374,7 +373,7 @@ export function Dashboard() {
                     <div className="flex-1">
                       <div className="font-bold text-[#222222] text-sm">{item.sport}</div>
                       <div className="text-[9px] font-bold text-[#222222]/40 uppercase tracking-widest">
-                        {item.sport === 'RC Cars' ? '60/40 Split JRH:Onx' : '100% Onx Revenue'}
+                        100% Onx Revenue
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
@@ -425,15 +424,6 @@ export function Dashboard() {
                   </div>
                   <div className="w-full bg-[#111111]/60 h-2 rounded-full overflow-hidden">
                      <div className="bg-[#FF5A1F] h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(onxShare/totalAmount)*100}%` : '0%' }}></div>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#F4F0EB]/60">JRH Share (RC)</span>
-                    <span className="text-sm font-bold text-blue-400 font-mono">₹ {jrhShare.toFixed(2)}</span>
-                  </div>
-                  <div className="w-full bg-[#111111]/60 h-2 rounded-full overflow-hidden">
-                     <div className="bg-blue-400 h-full transition-all duration-500 ease-out rounded-full" style={{ width: totalAmount ? `${(jrhShare/totalAmount)*100}%` : '0%' }}></div>
                   </div>
                 </div>
               </div>

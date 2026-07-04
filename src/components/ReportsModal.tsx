@@ -9,7 +9,6 @@ interface ReportsModalProps {
 
 export function ReportsModal({ onClose }: ReportsModalProps) {
   const [tab, setTab] = useState<'daily'|'monthly'>('daily');
-  const [viewMode, setViewMode] = useState<'total'|'jrh'>('total');
   const [date, setDate] = useState(() => { 
     const d = new Date(); 
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -28,7 +27,7 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
   const [isUpdatingBalance, setIsUpdatingBalance] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const [stats, setStats] = useState({ onx: 0, jrh: 0, total: 0 });
+  const [stats, setStats] = useState({ total: 0 });
   const [loadingStats, setLoadingStats] = useState(false);
 
   useEffect(() => {
@@ -51,12 +50,10 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
         const sales = await fetchSalesForDateRange(startDate, endDate);
         const totals = sales.reduce(
           (acc, s) => {
-            acc.onx += s.onxShare;
-            acc.jrh += s.jrhShare;
             acc.total += s.totalAmount;
             return acc;
           },
-          { onx: 0, jrh: 0, total: 0 }
+          { total: 0 }
         );
         
         setStats(totals);
@@ -101,11 +98,11 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
           if (tab === 'daily') {
               const cashSales = sales.filter(s => s.paymentMethod === 'Cash').reduce((acc, s) => acc + s.totalAmount, 0);
               const closingBalance = openingBalance + cashSales;
-              if (format === 'csv') generateCSV(sales, reportTitle, viewMode);
-              if (format === 'pdf') generatePDF(sales, reportTitle, openingBalance, closingBalance, viewMode);
+              if (format === 'csv') generateCSV(sales, reportTitle);
+              if (format === 'pdf') generatePDF(sales, reportTitle, openingBalance, closingBalance);
           } else {
-              if (format === 'csv') generateCSV(sales, reportTitle, viewMode);
-              if (format === 'pdf') generatePDF(sales, reportTitle, undefined, undefined, viewMode);
+              if (format === 'csv') generateCSV(sales, reportTitle);
+              if (format === 'pdf') generatePDF(sales, reportTitle, undefined, undefined);
           }
       } catch (err) {
           console.error(err);
@@ -149,21 +146,6 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
         </div>
 
         <div className="p-6 space-y-6 flex-1 overflow-y-auto">
-          <div className="flex bg-slate-100 p-1 rounded-xl">
-             <button 
-               onClick={() => setViewMode('total')}
-               className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${viewMode === 'total' ? 'bg-white shadow text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}
-             >
-               Total Sales View
-             </button>
-             <button 
-               onClick={() => setViewMode('jrh')}
-               className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${viewMode === 'jrh' ? 'bg-white shadow text-slate-800' : 'text-slate-500 hover:text-slate-700'}`}
-             >
-               JRH Only View
-             </button>
-          </div>
-
           {tab === 'daily' && (
             <div className="space-y-6 animate-in slide-in-from-right-2">
               <div className="space-y-1">
@@ -179,38 +161,14 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                 {viewMode === 'total' ? (
-                   <>
                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 col-span-2 flex items-center justify-between">
                        <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><TrendingUp className="w-3 h-3"/> Total Day Sales</h3>
                        <div className="text-xl font-black font-mono text-slate-800">
                          {loadingStats ? "..." : `₹ ${stats.total.toFixed(2)}`}
                        </div>
                      </div>
-                     <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-3">
-                       <h3 className="text-[9px] font-bold uppercase tracking-wider text-yellow-700 mb-1">JRH Settlement</h3>
-                       <div className="text-base font-black font-mono text-yellow-800">
-                         {loadingStats ? "..." : `₹ ${stats.jrh.toFixed(2)}`}
-                       </div>
-                     </div>
-                     <div className="bg-orange-50 border border-orange-200 rounded-2xl p-3">
-                       <h3 className="text-[9px] font-bold uppercase tracking-wider text-orange-700 mb-1">ONX Settlement</h3>
-                       <div className="text-base font-black font-mono text-orange-800">
-                         {loadingStats ? "..." : `₹ ${stats.onx.toFixed(2)}`}
-                       </div>
-                     </div>
-                   </>
-                 ) : (
-                   <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 col-span-2 flex items-center justify-between">
-                     <h3 className="text-[10px] font-bold uppercase tracking-wider text-yellow-700 flex items-center gap-1"><TrendingUp className="w-3 h-3"/> JRH Settlement (Day)</h3>
-                     <div className="text-xl font-black font-mono text-yellow-800">
-                       {loadingStats ? "..." : `₹ ${stats.jrh.toFixed(2)}`}
-                     </div>
-                   </div>
-                 )}
               </div>
 
-              {viewMode === 'total' && (
                 <div className="bg-orange-50 border border-orange-100 rounded-2xl p-4">
                    <h3 className="text-xs font-bold uppercase tracking-wider text-orange-800 mb-2">Opening Balance</h3>
                    {balanceLoading ? (
@@ -240,7 +198,6 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
                        </div>
                    )}
                 </div>
-              )}
             </div>
           )}
 
@@ -259,35 +216,12 @@ export function ReportsModal({ onClose }: ReportsModalProps) {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 mt-4">
-                 {viewMode === 'total' ? (
-                   <>
                      <div className="bg-slate-50 border border-slate-100 rounded-2xl p-4 col-span-2 flex items-center justify-between">
                        <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1"><TrendingUp className="w-3 h-3"/> Total Monthly Sales</h3>
                        <div className="text-xl font-black font-mono text-slate-800">
                          {loadingStats ? "..." : `₹ ${stats.total.toFixed(2)}`}
                        </div>
                      </div>
-                     <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-3">
-                       <h3 className="text-[9px] font-bold uppercase tracking-wider text-yellow-700 mb-1">Monthly JRH Settlement</h3>
-                       <div className="text-lg font-black font-mono text-yellow-800">
-                         {loadingStats ? "..." : `₹ ${stats.jrh.toFixed(2)}`}
-                       </div>
-                     </div>
-                     <div className="bg-orange-50 border border-orange-200 rounded-2xl p-3">
-                       <h3 className="text-[9px] font-bold uppercase tracking-wider text-orange-700 mb-1">Monthly ONX Settlement</h3>
-                       <div className="text-lg font-black font-mono text-orange-800">
-                         {loadingStats ? "..." : `₹ ${stats.onx.toFixed(2)}`}
-                       </div>
-                     </div>
-                   </>
-                 ) : (
-                   <div className="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 col-span-2 flex items-center justify-between">
-                     <h3 className="text-[10px] font-bold uppercase tracking-wider text-yellow-700 flex items-center gap-1"><TrendingUp className="w-3 h-3"/> JRH Settlement (Monthly)</h3>
-                     <div className="text-xl font-black font-mono text-yellow-800">
-                       {loadingStats ? "..." : `₹ ${stats.jrh.toFixed(2)}`}
-                     </div>
-                   </div>
-                 )}
               </div>
              </div>
           )}
